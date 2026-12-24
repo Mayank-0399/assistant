@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morning care · Care Practice</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<header><nav><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#216456"/><path d="M17 25Q2 14 10 10Q14 8 17 13Q21 7 25 11Q30 16 17 25" fill="none" stroke="#fff5d8" stroke-width="2"/></svg>Care Practice</strong>
+<button id="stop"><span aria-hidden="true">■</span> Stop now</button></nav></header>
+<main>
+<div class="heading"><div><small>SCENARIO 01 &nbsp; / &nbsp; PERSONAL CARE</small><h1>Morning care with Margaret</h1></div>
+<button id="finish">Finish practice <span aria-hidden="true">→</span></button></div>
+<div class="layout">
+<aside>
+<img src="margaret.svg" alt="Illustration of Margaret with her morning tea">
+<div class="bio"><h2>Margaret <span>82 years old</span></h2>
+<p>A retired dressmaker who enjoys a quiet morning tea. She has mild memory loss and likes to do things herself.</p>
+<hr><small>YOUR TASK</small>
+<p>Ask about a shower. Explore her concerns and respect her choice, including “not now”.</p></div>
+</aside>
+<section>
+<div class="bar"><h2>Conversation</h2><span id="status">Text practice</span></div>
+<div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
+<form><textarea rows="2" maxlength="600" placeholder="Type your reply to Margaret…" aria-label="Your reply" required></textarea>
+<div class="controls"><span>Enter to send · Shift + Enter for a new line</span><button class="primary" disabled>Send <span aria-hidden="true">↑</span></button></div></form>
+<div id="end" hidden><h2></h2><p></p><button class="primary" id="restart">New practice</button></div>
+</section></div>
+<footer>Use fictional details only. Text stays in this tab until you reload or start again. Automatic distress detection is not active.</footer>
+</main>
+</html>
