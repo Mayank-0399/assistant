@@ -45,6 +45,13 @@ textarea{width:100%;border:0;resize:none;font:inherit;color:inherit;outline:none
 .primary:hover{background:#194d42}
 #restart{margin-top:10px}
 footer{margin:19px 0;text-align:center}
+.support{background:#edf2f8;color:#253950}
+#support{width:min(580px,92%);margin:clamp(24px,9vh,90px) auto;padding:clamp(22px,5vw,44px);background:white;border-radius:20px;border:1px solid #d5dfea}
+#support small,#support button{color:#355a83}
+#support h1{font:600 clamp(26px,4vw,36px)/1.25 "Segoe UI",sans-serif;letter-spacing:-1px;margin:12px 0;outline:none}
+#support .prompt{background:#edf3fa;border-left:4px solid #7392b7;margin:22px 0;padding:16px 20px;border-radius:4px 12px 12px 4px}
+#support .note{font-size:14px;color:#516176;margin-bottom:22px}
+#support button{border-color:#aebfd2}
 @media(max-width:760px){
 nav{height:60px}strong{font-size:19px}button{padding:10px}
 .heading{align-items:start;gap:10px;flex-wrap:wrap;margin:16px 0}

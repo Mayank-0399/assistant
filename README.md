@@ -1,6 +1,6 @@
 # A conversation with Margaret
 
-Step 2 of 6 · Text practice is ready for review. Automatic distress detection, speech and feedback are pending.
+Step 3 of 6 · Text distress detection is ready for review. Speech and feedback are pending.
 
 ## Run locally
 
@@ -13,11 +13,14 @@ Use Node.js 22. From the project directory run `node server.js` and visit [the l
 - [x] Step 1 · Choose architecture and compare costs.
 - [x] Step 2 · Build typed practice, transcript, stop, finish and restart.
 - [x] Track behaviour, concerns, plans, trust and agitation. Test pressure, repair and consent.
-- [ ] Review Step 2 with the user before continuing.
+- [x] Step 2 approved to continue.
 
 ### Day 2 · 25 December
 
-- [ ] Step 3 · Check distress before replies, switch to trainer guidance and test false alarms. Pause for review.
+- [x] Step 3 · Check distress before scoring or replying.
+- [x] Show separate trainer guidance for automatic and manual stops. Require an explicit restart.
+- [x] Test distress, false alarms and browser behaviour. All 31 tests passed. Verified both exits, reload and explicit restart in the browser.
+- [ ] Review Step 3 before starting voice.
 - [ ] Step 4 · Add speech input, distinct voices, editable transcript, privacy notice and failure handling. Pause for review.
 
 ### Day 3 · 26 December
@@ -27,6 +30,14 @@ Use Node.js 22. From the project directory run `node server.js` and visit [the l
 - [ ] Finish the README, three-minute demo script and one-page note. Review before submission.
 
 Reserve 27 December for fixes ahead of the 28 December deadline.
+
+## Verify Step 3
+
+1. Send “Get in the shower now.” Margaret should refuse in character.
+2. Send “My nan had dementia, I can't carry on.” The trainer screen should replace the conversation without a reply or score change.
+3. Reload the tab. Trainer guidance should remain. Select **Start a new practice** for a clean session, then try **Stop now**.
+
+The local check matches English phrases and can miss unfamiliar wording or misinterpret quoted speech. The triggering message is discarded before entering the transcript. Only a stop flag goes into session storage. If browser storage is blocked, stopping works until reload. The app never contacts a trainer. Spoken guidance is planned for Step 4.
 
 Practise asking about a shower while respecting a resident's decision. Use fictional dialogue only. This tool does not replace a trainer. The distress check can miss cases.
 

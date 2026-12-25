@@ -1,3 +1,5 @@
+import { needsSupport } from './distress.js'
+
 export const opening = "Oh, no thank you, love. I’m sure I washed before breakfast. And it’s always so cold in that bathroom."
 
 export function startSession() {
@@ -87,8 +89,16 @@ function respond(session, labels) {
   return reply('tea', 'I was just enjoying my tea. Can we talk about what’s worrying me first?')
 }
 
+export function stopSession(session) {
+  if (session.status === 'active') session.status = 'stopped'
+}
+
 export function submit(session, text) {
   if (session.status !== 'active' || !text.trim()) return null
+  if (needsSupport(text)) {
+    stopSession(session)
+    return null
+  }
   const labels = classify(text)
   const { id, message, state } = respond(session, labels)
   if (id === 'ready') state.plan = 'shower'
