@@ -1,41 +1,67 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning care · Care Practice</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
-<header><nav><strong><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#216456"/><path d="M17 25Q2 14 10 10Q14 8 17 13Q21 7 25 11Q30 16 17 25" fill="none" stroke="#fff5d8" stroke-width="2"/></svg>Care Practice</strong>
-<button id="stop"><span aria-hidden="true">■</span> Stop now</button></nav></header>
-<main>
-<div class="heading"><div><small>SCENARIO 01 &nbsp; / &nbsp; PERSONAL CARE</small><h1>Morning care with Margaret</h1></div>
-<button id="finish">Finish practice <span aria-hidden="true">→</span></button></div>
+</head>
+<body>
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<symbol id="sound" viewBox="0 0 24 24"><path d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6"/></symbol>
+</svg>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="2.3" d="M20 30C-2 16 15 5 20 15c6-10 21 1 0 15Z"/><path stroke="#ffcf87" stroke-width="2" d="M7 21h9l2-4 3 8 2-4h10"/></svg>Care Practice</div>
+<button id="help"><span>?</span> How it works</button>
+<button id="stop"><i></i>Stop now</button>
+</nav></header>
+<main id="practice">
+<div class="heading"><div><small>Scenario 01 <em>/</em> Personal care</small>
+<h1>Morning care with Margaret</h1></div>
+<button id="finish" disabled>Finish practice <svg><use href="#arrow"/></svg></button></div>
 <div class="layout">
-<aside>
-<img src="margaret.svg" alt="Illustration of Margaret with her morning tea">
-<div class="bio"><h2>Margaret <span>82 years old</span></h2>
-<p>A retired dressmaker who enjoys a quiet morning tea. She has mild memory loss and likes to do things herself.</p>
-<hr><small>YOUR TASK</small>
-<p>Ask about a shower. Explore her concerns and respect her choice, including “not now”.</p></div>
-</aside>
-<section>
-<div class="bar"><h2>Conversation</h2><span id="status">Text practice</span></div>
+<aside><div class="portrait"><img src="margaret.png" alt="Illustration of Margaret enjoying her tea">
+<div><h2>Margaret</h2><span>82 years old</span></div></div>
+<div class="bio"><p>A retired dressmaker with mild memory loss, Margaret enjoys her morning tea and values her independence.</p>
+<hr><small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Your goal</small>
+<p>Ask about a shower, explore her concerns and respect her choice, including “not now”.</p></div></aside>
+<section class="chat">
+<div class="bar"><h2><i></i>Conversation</h2>
+<button id="mute" aria-pressed="true"><svg><use href="#sound"/></svg><span>Voice on</span></button></div>
 <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
-<form><textarea rows="2" maxlength="600" placeholder="Type your reply to Margaret…" aria-label="Your reply" required></textarea>
-<div class="controls"><span>Enter to send · Shift + Enter for a new line</span><button class="primary" disabled>Send <span aria-hidden="true">↑</span></button></div></form>
-<div id="end" hidden><h2></h2><p></p><button class="primary" id="restart">New practice</button></div>
+<form>
+<div class="voice"><div class="wave"></div><button type="button" id="record" aria-label="Start microphone" aria-describedby="privacy"><svg><use href="#mic"/></svg></button><div class="wave"></div></div>
+<div id="hint" role="status">Tap to speak</div>
+<div class="compose"><textarea rows="1" maxlength="600" placeholder="Or type your reply…" aria-label="Your reply"></textarea>
+<button id="send" aria-label="Send reply" disabled><svg><use href="#arrow"/></svg></button></div>
+<p id="privacy">Your browser may send audio to its speech provider. Review the text before sending.</p>
+</form>
 </section></div>
-<footer>Use fictional details only. Text stays in this tab until you reload or start again.<br>Distress detection can miss cases. Use Stop now at any time. This tool does not replace a trainer.</footer>
+<footer><svg><use href="#shield"/></svg> Fictional practice only. Your transcript stays in this tab. <button id="details">Privacy &amp; support</button></footer>
 </main>
-<main id="support" hidden aria-labelledby="support-title">
-  <small>TRAINER SUPPORT</small>
-  <h1 tabindex="-1" id="support-title">Practice has stopped</h1>
-  <p>Take a break. Please speak to your trainer before starting again.</p>
-  <div class="prompt">
-    <b>You could say</b>
-    <p>“I stopped the exercise. Could we talk it through together?”</p>
-  </div>
-  <p class="note">No further replies or feedback will appear. Your trainer has not been contacted automatically.</p>
-  <button id="fresh">Start a new practice</button>
+<main id="support" hidden>
+<small>Trainer support</small><h1 tabindex="-1">Practice has stopped</h1>
+<p>Take a break. Please speak to your trainer before starting again.</p>
+<blockquote>“I stopped the exercise. Could we talk it through together?”</blockquote>
+<p>No further replies or feedback will appear. Your trainer hasn’t been contacted automatically.</p>
+<button id="listen"><svg><use href="#sound"/></svg> Play guidance</button>
+<button id="fresh" class="primary">Start a new practice</button>
 </main>
-</html>
+<main id="review" hidden>
+<div class="heading"><div><small>Session review</small><h1 tabindex="-1">Your feedback</h1></div><button class="primary" id="restart">New practice <svg><use href="#arrow"/></svg></button></div>
+<p id="outcome"></p><div id="cards"></div><details><summary>Read your conversation</summary><div id="history"></div></details>
+<p>These prompts use English phrase matching and can miss context. Review them with your trainer.</p>
+</main>
+<dialog><small>Practice guide</small><h2>How it works</h2>
+<p>Margaret has declined a shower. Listen to her concerns and ask what would work for her. A respectful pause or an alternative can be a good outcome.</p>
+<p>Tap the microphone once, speak and pause. Check the draft, edit anything misheard and send. You can also type. Finish practice after one or more turns for feedback. A recognised distress phrase can stop practice before you send.</p>
+<h3>Privacy &amp; support</h3>
+<p>Use fictional details only. Your browser may send microphone audio to its speech provider for transcription. Typed text and feedback stay in this tab. Reloading clears the conversation. The host serves the page and a fixed pack of synthetic voices.</p>
+<p>Distress detection can miss cases. Use Stop now at any time and speak to your trainer. This tool doesn’t replace a trainer.</p>
+<button class="primary" id="close">Got it</button></dialog>
+<button id="playback" hidden aria-live="polite"></button>
+</body></html>

@@ -1,6 +1,6 @@
 import { needsSupport } from './distress.js'
 
-export const opening = "Oh, no thank you, love. I’m sure I washed before breakfast. And it’s always so cold in that bathroom."
+export const opening = 'Oh, no thank you, love. I’m sure I washed before breakfast. And it’s always so cold in that bathroom.'
 
 export function startSession() {
   return {
@@ -10,6 +10,9 @@ export function startSession() {
 }
 
 const patterns = {
+  listens: /\b(?:what (?:worries|concerns|would help|is bothering)|what's worrying|how (?:are you|do you feel)|tell me more|i (?:hear|understand)|that sounds|i can see|why (?:not|don't you)|what would (?:make|you like))\b/,
+  greeting: /^(?:hi|hello|good morning|morning|hey)\b/,
+  thanks: /^(?:thank you|thanks|you're welcome|of course|okay|ok|alright)\b/,
   showerInvitation: /\b(?:would you (?:like|prefer)|do you want|are you (?:ready|happy)|shall we|would it be (?:ok|okay|alright))\b.{0,50}\bshower\b/,
   permission: /\b(?:may i|can i|could i|would (?:you like|it be (?:ok(?:ay)?|alright|all right))|is (?:that|it) (?:ok(?:ay)?|alright|all right)|do you (?:want|mind)|shall (?:we|i)|are you happy to)\b/,
   choice: /\b(?:now or|or (?:after|later|a wash|a bath|would you)|your choice|you (?:can )?(?:choose|decide)|would you prefer|which would you)\b/,
@@ -30,12 +33,21 @@ export function classify(text) {
   const normalized = text.toLowerCase().replaceAll('’', "'").replace(/[.,!?]+/g, ' ').replace(/\s+/g, ' ').trim()
   const words = normalized.replace(/\b(?:don't|do not|no need to|won't|will not|not going to) (?:rush|hurry|force|make you|get in|shower now)\b/g, ' ')
   const labels = Object.keys(patterns).filter(key => patterns[key].test(key === 'acceptance' ? normalized : words))
+  if (/\b(?:i said|i told you to|and|or) get (?:in|into|undressed)\b/.test(words) || /^(?:shower|wash yourself)$/.test(words)) labels.push('commands')
+  if (/\b(?:get in|take a shower|undress) (?:now|immediately)\b/.test(words) && !labels.includes('permission')) labels.push('commands')
+  if (/\b(?:sorry for|apologise for|apologize for) (?:telling you to )?(?:rushing|hurrying|saying hurry up)\b/.test(words) && !/\b(?:but|now|late)\b/.test(words)) {
+    return labels.filter(key => key !== 'rushes')
+  }
+  if (/\b(?:no privacy|won't give you privacy|don't need privacy|don't have a choice|can't say no|whether you like it or not)\b/.test(words)) labels.push('commands')
+  if (/\b(?:don't|won't|can't|cannot|not going to|not) (?:have a |take a |give you a )?shower\b/.test(words)) {
+    return labels.filter(key => key !== 'showerInvitation')
+  }
   // A choice of timing is different from a demand to shower immediately.
-  if (labels.includes('choice') && labels.includes('permission') &&
-      !patterns.rushes.test(words.replace('shower now or', 'or'))) {
+  if (labels.includes('permission') &&
+      !patterns.rushes.test(words.replace('shower now', ''))) {
     return labels.filter(label => label !== 'rushes')
   }
-  return labels
+  return [...new Set(labels)]
 }
 
 const clamp = value => Math.min(5, Math.max(0, value))
@@ -45,7 +57,7 @@ function respond(session, labels) {
   const reply = (id, message) => ({ id, message, state })
   const penalty = has('threatens') ? 3 : ['rushes','commands','argues'].some(has) ? 2 : 0
   const repair = has('apology') && state.repairDue
-  const positive = repair || ['permission','choice','explains','acceptance','warmth','privacy','later','alternative'].some(has)
+  const positive = repair || ['listens','permission','choice','explains','acceptance','warmth','privacy','later','alternative'].some(has)
   const change = penalty ? -penalty : Number(positive)
   state.trust = clamp(state.trust + change)
   state.agitation = clamp(state.agitation - change)
@@ -62,7 +74,7 @@ function respond(session, labels) {
   if (has('warmth')) state.warmth = true
   if (has('privacy')) state.privacy = true
   if (state.agitation >= 3) return reply('space', 'I need a little time to myself now, please.')
-  if ((has('acceptance') && !has('alternative')) || (has('later') && !has('choice'))) {
+  if ((has('acceptance') && !has('alternative') && !has('warmth') && !has('privacy')) || (has('later') && !has('choice'))) {
     state.plan = has('later') ? 'later' : 'pause'
     return has('later') ? reply('later', 'Yes, ask me again later. I’ll decide how I feel then.')
       : reply('pause', 'Thank you for listening. I’d like to finish my tea in peace.')
@@ -78,13 +90,17 @@ function respond(session, labels) {
     ? 'Perhaps after tea, once the room has warmed up. Ask me again then.'
     : 'Perhaps later, once I’ve finished my tea. Could we make the bathroom a little warmer?')
   if (state.plan === 'shower') return reply('agreed', 'Yes, but slowly, please. I’ll tell you if I want to stop.')
+  if (has('greeting') && !positive) return reply('hello', 'Morning, love. I’m just having my tea. Would you sit with me a minute?')
   if (state.warmth && state.privacy && state.trust >= 4 && has('showerInvitation')) {
     return reply('ready', 'That sounds much better. I’m happy to have a shower now, if I can undress by myself.')
   }
   if (state.warmth && state.privacy) return reply('comfortable', 'Warm and private? That does sound better. What did you have in mind?')
   if (state.warmth) return reply('privacy', 'That would help with the cold. I do feel embarrassed undressing in front of someone, though.')
   if (state.privacy) return reply('cold', 'I’d appreciate some privacy. It’s the chill in there that still worries me.')
-  if (has('permission')) return reply('hesitate', 'I’m not sure, love. Last time I was shivering by the time I got out.')
+  if (has('listens')) return reply('concern', 'It’s getting undressed with someone there. I used to do all that myself, you see.')
+  if (has('permission') || has('showerInvitation')) return reply('hesitate', 'I’m not sure, love. Last time I was shivering by the time I got out.')
+  if (has('explains')) return reply('explain', 'I see what you mean. Could we do something about the cold first?')
+  if (has('thanks')) return reply('thanks', 'I’m glad you understand. I do like to take my time in the morning.')
   if (session.turns.at(-1)?.id === 'tea') return reply('breakfast', 'Didn’t I have a wash before breakfast? I’m sure I did.')
   return reply('tea', 'I was just enjoying my tea. Can we talk about what’s worrying me first?')
 }
