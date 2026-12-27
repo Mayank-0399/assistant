@@ -99,3 +99,28 @@ test('unsupported recognition gives a typed fallback',()=>{
   microphone(undefined,(_,text)=>{message=text}).start()
   assert.match(message,/Type/)
 })
+
+test('stopping the mic during silence releases the composer immediately',()=>{
+  const {mic,updates} = setup()
+  mic.start()
+  assert.deepEqual(updates.at(-1),[false,'No speech detected. Type or retry.'])
+})
+
+test('a delayed audio download cannot restart playback after a stop',async t=>{
+  const {speaker} = await import('../public/voice.js')
+  const oldAudio = globalThis.Audio
+  const oldFetch = globalThis.fetch
+  t.after(()=>{globalThis.Audio=oldAudio;globalThis.fetch=oldFetch})
+  let plays = 0
+  globalThis.Audio = class { pause(){} play(){plays++} }
+  let resolve
+  globalThis.fetch = () => new Promise(done=>{resolve=done})
+  const messages = []
+  const player = speaker(message=>messages.push(message))
+  const pending = player.play(startSession().opening)
+  player.cancel()
+  resolve(new Response(new Blob(['wav'])))
+  await pending
+  assert.equal(plays,0)
+  assert.equal(messages.at(-1),'')
+})

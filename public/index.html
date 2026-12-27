@@ -16,21 +16,28 @@
 </svg>
 <header><nav>
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="2.3" d="M20 30C-2 16 15 5 20 15c6-10 21 1 0 15Z"/><path stroke="#ffcf87" stroke-width="2" d="M7 21h9l2-4 3 8 2-4h10"/></svg>Care Practice</div>
+<button id="theme" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
 <button id="help"><span>?</span> How it works</button>
 <button id="stop"><i></i>Stop now</button>
 </nav></header>
 <main id="practice">
 <div class="heading"><div><small>Scenario 01 <em>/</em> Personal care</small>
-<h1>Morning care with Margaret</h1></div>
+<h1>Morning care <span>with Margaret</span></h1></div>
 <button id="finish" disabled>Finish practice <svg><use href="#arrow"/></svg></button></div>
 <div class="layout">
 <aside><div class="portrait"><img src="margaret.png" alt="Illustration of Margaret enjoying her tea">
+<button id="intro"><svg><use href="#sound"/></svg> Hear Margaret</button>
 <div><h2>Margaret</h2><span>82 years old</span></div></div>
-<div class="bio"><p>A retired dressmaker with mild memory loss, Margaret enjoys her morning tea and values her independence.</p>
-<hr><small><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Your goal</small>
-<p>Ask about a shower, explore her concerns and respect her choice, including “not now”.</p></div></aside>
+<div class="bio" role="region" aria-label="Scenario guide" aria-roledescription="carousel" tabindex="0">
+<div class="slides" aria-live="polite">
+<div><small>Your goal</small><p>Ask about a shower, explore Margaret’s concerns and respect her choice, including “not now”.</p></div>
+<div hidden><small>Meet Margaret</small><p>A retired dressmaker with mild memory loss, she loves her morning tea and values doing things herself.</p></div>
+<div hidden><small>Conversation tip</small><p>Ask what would help her feel comfortable. Give her time to answer before suggesting an alternative.</p></div>
+</div>
+<div class="rail"><div id="pages"></div><button id="prev" aria-label="Previous card"><svg><use href="#arrow"/></svg></button><button id="next" aria-label="Next card"><svg><use href="#arrow"/></svg></button></div>
+</div></aside>
 <section class="chat">
-<div class="bar"><h2><i></i>Conversation</h2>
+<div class="bar"><h2><i></i>Conversation</h2><span id="turns"></span>
 <button id="mute" aria-pressed="true"><svg><use href="#sound"/></svg><span>Voice on</span></button></div>
 <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
 <form>
@@ -38,7 +45,7 @@
 <div id="hint" role="status">Tap to speak</div>
 <div class="compose"><textarea rows="1" maxlength="600" placeholder="Or type your reply…" aria-label="Your reply"></textarea>
 <button id="send" aria-label="Send reply" disabled><svg><use href="#arrow"/></svg></button></div>
-<p id="privacy">Your browser may send audio to its speech provider. Review the text before sending.</p>
+<p id="privacy">Your browser may send audio to its speech provider. Check your words before sending.</p>
 </form>
 </section></div>
 <footer><svg><use href="#shield"/></svg> Fictional practice only. Your transcript stays in this tab. <button id="details">Privacy &amp; support</button></footer>

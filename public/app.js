@@ -14,6 +14,64 @@ let session = startSession()
 let listening = false
 let enabled = true
 let prefix = ''
+const theme = find('#theme')
+function setLight(light) {
+  document.documentElement.classList.toggle('light',light)
+  theme.title = light ? 'Switch to dark mode' : 'Switch to light mode'
+  theme.setAttribute('aria-label',theme.title)
+  theme.querySelector('svg').innerHTML = light
+    ? '<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'
+}
+try { setLight(localStorage.getItem('care-theme') === 'light') } catch { setLight(false) }
+theme.onclick = () => {
+  const light = !document.documentElement.classList.contains('light')
+  setLight(light)
+  try { localStorage.setItem('care-theme', light ? 'light' : 'dark') } catch { /* optional */ }
+}
+
+const guide = find('.bio')
+const slides = [...find('.slides').children]
+let card = 0
+const dots = slides.map((slide,index) => {
+  const dot = document.createElement('button')
+  dot.setAttribute('aria-label',slide.querySelector('small').textContent)
+  dot.onclick = () => showCard(index)
+  find('#pages').append(dot)
+  return dot
+})
+function showCard(index) {
+  guide.style.setProperty('--entry',index < card ? '-42px' : '42px')
+  card = (index + slides.length) % slides.length
+  slides.forEach((slide,i) => {
+    slide.hidden = i !== card
+    dots[i].setAttribute('aria-current',String(i === card))
+  })
+}
+find('#prev').onclick = () => showCard(card-1)
+find('#next').onclick = () => showCard(card+1)
+guide.onkeydown = event => {
+  if (!['ArrowLeft','ArrowRight'].includes(event.key)) return
+  event.preventDefault()
+  showCard(card + (event.key === 'ArrowLeft' ? -1 : 1))
+}
+let startX
+guide.onpointerdown = event => {
+  if (event.target.closest('button')) return
+  startX = event.clientX
+  guide.setPointerCapture(event.pointerId)
+}
+guide.onpointercancel = () => { startX = undefined }
+guide.onpointerup = event => {
+  const delta = event.clientX-startX
+  startX = undefined
+  if (Math.abs(delta)>40) showCard(card + (delta < 0 ? 1 : -1))
+}
+document.addEventListener('click',event => {
+  const button = event.target.closest('button')
+  if (!button || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  button.animate([{scale:'0.91'},{scale:'1.045',offset:.6},{scale:'1'}],{duration:320,easing:'ease-out'})
+})
 
 function element(tag, text) {
   const node = document.createElement(tag)
@@ -32,6 +90,7 @@ for (const wave of document.querySelectorAll('.wave')) {
 }
 
 const player = speaker(message => {
+  document.body.classList.toggle('speaking',message === 'Playing…')
   find('#playback').hidden = !message
   find('#playback').textContent = message + (message.endsWith('…') ? ' Stop audio' : '')
 })
@@ -51,6 +110,8 @@ const recognition = microphone(Recognition, (active, message) => {
 })
 
 function update() {
+  const count = session.turns.length
+  find('#turns').textContent = count ? count + (count === 1 ? ' turn' : ' turns') : ''
   find('#send').disabled = listening || !field.value.trim()
   find('#finish').disabled = listening || !session.turns.length || !!field.value.trim()
   field.style.height = 'auto'
@@ -100,6 +161,7 @@ function append(name, text) {
 }
 
 function begin() {
+  showCard(0)
   try { sessionStorage.removeItem(stopKey) } catch { /* In-memory mode */ }
   session = startSession()
   field.value = prefix = ''
@@ -113,6 +175,10 @@ function begin() {
   update()
 }
 
+find('#intro').onclick = () => {
+  if (listening) recognition.reset('Review your words before sending.')
+  player.play(session.opening)
+}
 find('#record').onclick = () => {
   player.cancel()
   if (!listening) prefix = field.value.trim()
@@ -181,6 +247,9 @@ find('#finish').onclick = end
 find('#listen').onclick = () => player.play(guidance)
 find('#restart').onclick = find('#fresh').onclick = begin
 window.addEventListener('pagehide', () => { player.cancel(); recognition.reset() })
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && listening) recognition.reset('Microphone stopped. Review your draft.')
+})
 let stopped = false
 try { stopped = sessionStorage.getItem(stopKey) === '1' } catch { /* Storage disabled */ }
 if (stopped) showSupport(false)

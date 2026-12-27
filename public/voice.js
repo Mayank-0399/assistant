@@ -3,7 +3,15 @@ import { clips } from './clips.js'
 export function speaker(report) {
   const audio = new Audio()
   let url, generation = 0
-  const load = () => fetch('voices.bin').then(r => r.ok ? r.blob() : null).catch(() => null)
+  const load = async () => {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 20000)
+    try {
+      const response = await fetch('voices.bin', {signal:controller.signal})
+      return response.ok ? await response.blob() : null
+    } catch { return null }
+    finally { clearTimeout(timeout) }
+  }
   let pack = load()
   function cancel() {
     generation++
@@ -33,8 +41,10 @@ export function speaker(report) {
     audio.src = url
     audio.onended = () => { if (token === generation) cancel() }
     audio.onerror = failed
-    report('Playing…')
-    try { await audio.play() } catch { failed() }
+    try {
+      await audio.play()
+      if (token === generation) report('Playing…')
+    } catch { failed() }
   }
   return { cancel, play }
 }
@@ -78,11 +88,11 @@ export function microphone(Recognition, update, draft) {
       rec.onerror = event => {
         if (current !== rec) return
         const errors = {
-          'not-allowed': 'Microphone denied.',
+          'not-allowed': 'Microphone blocked. Check site permissions.',
           'service-not-allowed': 'Speech service blocked.',
           'audio-capture': 'No microphone found.',
           'no-speech': 'No speech detected.',
-          network: 'Speech service unavailable.'
+          network: 'Chrome speech service unavailable. Check your connection.'
         }
         reset((errors[event.error] || 'Could not hear that.') + ' Type or retry.')
       }

@@ -14,7 +14,7 @@ node server.js
 
 Visit [the local app](http://127.0.0.1:4180/) in desktop Chrome. Run `node --test` in a second terminal. Deploy the repository with the included Vercel configuration or serve the contents of `public/` over HTTPS.
 
-1. Click the speaker next to Margaret to hear her opening. Replies play after Send when voice is on. Replay works even if automatic playback is muted.
+1. Click the speaker next to Margaret to hear her opening. Replies play after Send when voice is on. Replay works even if automatic playback is muted. Swipe the scenario guide or use its arrows to see Margaret’s backstory and a conversation tip. The sun or moon switches themes. Only the theme preference is stored across visits.
 2. Tap the microphone and allow access if you want speech input. Speak, pause, review the editable draft and send. Enter sends, Shift+Enter adds a line. Type if permission, silence, recognition or connectivity causes trouble.
 3. After at least one exchange, send or clear any unsent draft and select **Finish practice**. Check the quotes against **Read your conversation**. A coercive session may have no demonstrated strength in an area. The app highlights that gap without inventing praise.
 4. Use **Stop now** at any point during practice. Try the fictional cases below in fresh sessions. The support screen should survive a reload when session storage is available. Only **Start a new practice** clears the stop flag.
