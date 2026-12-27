@@ -2,7 +2,7 @@
 
 Practise a conversation about personal care with a fictional 82-year-old retired dressmaker. Margaret remembers washing before breakfast, worries about the cold and feels embarrassed undressing in company. The aim is to understand her concerns and respect her choice. A delay or private wash can be a successful outcome.
 
-[Three-minute demo](DEMO.md) · [One-page design and cost note](DESIGN.pdf)
+[Open the live app](https://care-practice-margaret.vercel.app/) · [Three-minute demo](DEMO.md) · [One-page design and cost note](DESIGN.pdf)
 
 ## Run and verify
 
@@ -27,7 +27,7 @@ Visit [the local app](http://127.0.0.1:4180/) in desktop Chrome. Run `node --tes
 - [x] Feedback · Three areas with exact quotes, strengths and next steps.
 - [x] Verification · Automated tests, desktop and phone layouts, audio playback and stop flow.
 - [x] Documentation · Demo script and one-page cost note.
-- [ ] Publish and verify the production URL.
+- [x] Published on Vercel. Verified the public page, spoken refusal, quoted feedback and restart on 27 December 2026.
 
 ## How it works
 
