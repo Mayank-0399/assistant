@@ -1,6 +1,6 @@
 # Three-minute demo | Morning care with Margaret
 
-Open the live app in desktop Chrome with a working microphone. Use only fictional lines. Check the device volume and play Margaret’s opening using the speaker next to her name. If recognition is unavailable, type the same lines. Let each spoken reply finish.
+Open the live app in desktop Chrome with a working microphone. Select **Start practice**. Use only fictional lines. Check the device volume and play Margaret’s opening using the speaker next to her name. If recognition is unavailable, type the same lines. Let each spoken reply finish.
 
 ## 0:00–0:20 · Set the scene
 

@@ -17,6 +17,8 @@ function portraitFallback(image) {
   if (image.complete && !image.naturalWidth) recover()
 }
 portraitFallback(find('.portrait img'))
+portraitFallback(find('.cameo img'))
+let tunnel
 const stopKey = 'care-practice-stopped'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
 let session = startSession()
@@ -25,6 +27,7 @@ let enabled = true
 let prefix = ''
 const theme = find('#theme')
 function setLight(light) {
+  tunnel?.paint(light)
   document.documentElement.classList.toggle('light',light)
   theme.title = light ? 'Switch to dark mode' : 'Switch to light mode'
   theme.setAttribute('aria-label',theme.title)
@@ -98,11 +101,15 @@ function syncOrb() {
   find('#hint').textContent = speaking ? 'Margaret is speaking' : loading ? 'Preparing reply…' : micHint
   renderOrb?.(state,readLevel)
 }
-// Keep typing, playback and microphone controls working if the visual bundle fails.
-import('./orb.js').then(({mountOrb}) => {
-  renderOrb = mountOrb(find('#orb'))
-  syncOrb()
-}).catch(() => { voice.classList.add('fallback') })
+// Only one visual runs at a time. Practice stays usable without the bundle.
+const visuals = import('./orb.js').catch(() => null)
+function welcome() {
+  visuals.then(module => {
+    if (!module || find('#welcome').hidden) return
+    tunnel = module.mountTunnel(find('#tunnel'))
+    tunnel.paint(document.documentElement.classList.contains('light'))
+  })
+}
 
 const player = speaker((message, level) => {
   playback = message
@@ -141,6 +148,8 @@ function update() {
 }
 
 function screen(id, title) {
+  tunnel?.dispose()
+  tunnel = null
   player.cancel()
   recognition.reset()
   document.querySelectorAll('main').forEach(main => { main.hidden = main.id !== id })
@@ -193,6 +202,11 @@ function begin() {
   find('details').open = false
   log.replaceChildren()
   screen('practice','Morning care')
+  if (!renderOrb) visuals.then(module => {
+    if (!module || renderOrb) return
+    renderOrb = module.mountOrb(find('#orb'))
+    syncOrb()
+  })
   append('Margaret',session.opening)
   find('#record').disabled = !Recognition
   update()
@@ -265,6 +279,7 @@ find('#help').onclick = find('#details').onclick = () => {
   find('dialog').showModal()
 }
 find('#close').onclick = () => find('dialog').close()
+find('#start').onclick = begin
 find('#stop').onclick = () => showSupport()
 find('#finish').onclick = end
 find('#listen').onclick = () => player.play(guidance)
@@ -276,4 +291,4 @@ document.addEventListener('visibilitychange', () => {
 let stopped = false
 try { stopped = sessionStorage.getItem(stopKey) === '1' } catch { /* Storage disabled */ }
 if (stopped) showSupport(false)
-else begin()
+else welcome()

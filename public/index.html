@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Morning care · Care Practice</title>
+<title>Welcome · Care Practice</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="orb.css">
 <script type="module" src="app.js"></script>
@@ -19,11 +19,22 @@
 <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="currentColor" stroke="none"/><path stroke="#fff" stroke-width="2.3" d="M20 30C-2 16 15 5 20 15c6-10 21 1 0 15Z"/><path stroke="#ffcf87" stroke-width="2" d="M7 21h9l2-4 3 8 2-4h10"/></svg>Care Practice</div>
 <button id="theme" aria-label="Switch to light mode" title="Switch to light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
 <button id="help"><span>?</span> How it works</button>
-<button id="stop"><i></i>Stop now</button>
+<button id="stop" hidden><i></i>Stop now</button>
 </nav></header>
-<main id="practice">
+<main id="welcome">
+<div id="tunnel" aria-hidden="true"></div>
+<div class="welcome-copy">
+<div class="cameo"><img src="margaret.jpg" alt="Margaret holding her morning tea"></div>
+<small>Scenario 01 <em>/</em> Personal care</small>
+<h1>Morning care<br><span>with Margaret</span></h1>
+<p>Margaret, 82, would rather skip her shower. Find out why and agree on a plan that respects her choice.</p>
+<button id="start" class="primary">Start practice <svg><use href="#arrow"/></svg></button>
+<div class="welcome-note"><svg><use href="#mic"/></svg> Speak or type <span>·</span> Fictional scenario</div>
+</div>
+</main>
+<main id="practice" hidden>
 <div class="heading"><div><small>Scenario 01 <em>/</em> Personal care</small>
-<h1>Morning care <span>with Margaret</span></h1></div>
+<h1 tabindex="-1">Morning care <span>with Margaret</span></h1></div>
 <button id="finish" disabled>Finish practice <svg><use href="#arrow"/></svg></button></div>
 <div class="layout">
 <aside><div class="portrait"><img src="margaret.jpg" fetchpriority="high" alt="Illustration of Margaret enjoying her tea">

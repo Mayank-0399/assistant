@@ -165,7 +165,9 @@ export default function SignalOrb({
 }) {
   const clickable = Boolean(onClick);
   const canvas = useRef(null);
-  const settings = useRef({ state, level, color, highlight, speed, intensity, sensitivity, followPointer, paused });
+  const settings = useRef(
+    { state, level, color, highlight, speed, intensity, sensitivity, followPointer, paused }
+  );
   const update = useRef(() => {});
   useEffect(() => {
     settings.current = { state, level, color, highlight, speed, intensity, sensitivity, followPointer, paused };
@@ -308,16 +310,14 @@ export default function SignalOrb({
       aria-label={ariaLabel ?? `Assistant ${state}`}
       onClick={onClick}
       className={`signal-orb ${className}`}
-      style={{ width: size, '--so-low': color, '--so-high': highlight }}
-    >
+      style={{ width: size, '--so-low': color, '--so-high': highlight }}>
       <span
         aria-hidden="true"
         className="signal-orb__glow"
         style={{
           opacity: state === 'listening' ? 1 : 0,
           boxShadow: '0 -4cqw 18cqw 2cqw var(--so-high), 0 4cqw 22cqw 3cqw var(--so-low)'
-        }}
-      />
+        }} />
       <canvas ref={canvas} aria-hidden="true" className="signal-orb__surface" />
     </Tag>
   );
