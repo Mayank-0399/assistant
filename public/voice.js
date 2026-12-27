@@ -1,5 +1,19 @@
 import { clips } from './clips.js'
 
+// Read 30 ms windows from the bundled mono 16-bit PCM clips. No extra capture
+// or AudioContext is needed, and the media clock follows pauses and buffering.
+export function speechLevel(wav, seconds) {
+  if (!wav || wav.byteLength < 46 || wav.getUint16(34,true) !== 16) return
+  const rate = wav.getUint32(24,true)
+  const start = 28 + wav.getUint32(16,true)
+  const offset = start + 2 * Math.floor(seconds * rate)
+  const end = Math.min(wav.byteLength,offset + 2 * Math.floor(rate * .03))
+  if (offset >= end) return 0
+  let power = 0
+  for (let i=offset; i+1<end; i+=2) power += (wav.getInt16(i,true)/32768)**2
+  return Math.min(1, Math.sqrt(2 * power / (end-offset)) * 6)
+}
+
 export function speaker(report) {
   const audio = new Audio()
   let url, generation = 0
@@ -8,7 +22,7 @@ export function speaker(report) {
     const timeout = setTimeout(() => controller.abort(), 20000)
     try {
       const response = await fetch('voices.bin', {signal:controller.signal})
-      return response.ok ? await response.blob() : null
+      return response.ok ? await response.arrayBuffer() : null
     } catch { return null }
     finally { clearTimeout(timeout) }
   }
@@ -37,13 +51,15 @@ export function speaker(report) {
       return failed()
     }
     const [start,end] = clips[text]
-    url = URL.createObjectURL(data.slice(start,end,'audio/wav'))
+    if (data.byteLength < end) return failed()
+    const wav = new DataView(data,start,end-start)
+    url = URL.createObjectURL(new Blob([wav],{type:'audio/wav'}))
     audio.src = url
     audio.onended = () => { if (token === generation) cancel() }
     audio.onerror = failed
     try {
       await audio.play()
-      if (token === generation) report('Playing…')
+      if (token === generation) report('Playing…', () => speechLevel(wav,audio.currentTime))
     } catch { failed() }
   }
   return { cancel, play }
@@ -78,7 +94,7 @@ export function microphone(Recognition, update, draft) {
       rec.interimResults = true
       rec.continuous = false
       rec.onstart = () => {
-        if (current === rec) update(true, 'Listening… Tap again to stop.')
+        if (current === rec) update(true, 'Listening… Tap again to stop.', true)
       }
       rec.onresult = event => {
         if (current !== rec) return

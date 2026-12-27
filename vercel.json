@@ -1,7 +1,7 @@
 {
   "framework": null,
   "outputDirectory": "public",
-  "buildCommand": "node --test",
+  "buildCommand": "npm run build && node --test",
   "headers": [
     { "source": "/(.*)", "headers": [
       { "key": "Permissions-Policy", "value": "microphone=(self), camera=(), geolocation=()" },

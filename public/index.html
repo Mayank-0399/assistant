@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning care · Care Practice</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="orb.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -41,8 +42,13 @@
 <button id="mute" aria-pressed="true"><svg><use href="#sound"/></svg><span>Voice on</span></button></div>
 <div id="log" role="log" aria-label="Conversation" tabindex="0"></div>
 <form>
-<div class="voice"><div class="wave"></div><button type="button" id="record" aria-label="Start microphone" aria-describedby="privacy"><svg><use href="#mic"/></svg></button><div class="wave"></div></div>
-<div id="hint" role="status">Tap to speak</div>
+<div class="voice" data-state="idle">
+<button type="button" id="record" aria-label="Start microphone" aria-describedby="privacy hint">
+<span id="orb" aria-hidden="true"></span>
+<span class="badge" aria-hidden="true"><svg><use href="#mic"/></svg></span>
+</button>
+</div>
+<div class="voice-status"><span id="hint" role="status">Tap the orb to speak</span><button type="button" id="quiet" hidden>Stop audio</button></div>
 <div class="compose"><textarea rows="1" maxlength="600" placeholder="Or type your reply…" aria-label="Your reply"></textarea>
 <button id="send" aria-label="Send reply" disabled><svg><use href="#arrow"/></svg></button></div>
 <p id="privacy">Your browser may send audio to its speech provider. Check your words before sending.</p>

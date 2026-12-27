@@ -88,28 +88,41 @@ function element(tag, text) {
   return node
 }
 
-for (const wave of document.querySelectorAll('.wave')) {
-  const heights = [4,8,5,13,8,18,10,24,12,17,32,18,28,13,21,9]
-  heights.forEach((height,i) => {
-    const bar = element('i')
-    bar.style.height = height + 'px'
-    bar.style.animationDelay = -i * .13 + 's'
-    wave.append(bar)
-  })
+const voice = find('.voice')
+let renderOrb, readLevel, playback = '', micHint = '', capturing = false
+function syncOrb() {
+  const speaking = playback === 'Playing…'
+  const loading = playback === 'Loading voice…'
+  const state = speaking ? 'speaking' : loading || (listening && !capturing) ? 'thinking' : capturing ? 'listening' : 'idle'
+  voice.dataset.state = state
+  find('#hint').textContent = speaking ? 'Margaret is speaking' : loading ? 'Preparing reply…' : micHint
+  renderOrb?.(state,readLevel)
 }
+// Keep typing, playback and microphone controls working if the visual bundle fails.
+import('./orb.js').then(({mountOrb}) => {
+  renderOrb = mountOrb(find('#orb'))
+  syncOrb()
+}).catch(() => { voice.classList.add('fallback') })
 
-const player = speaker(message => {
+const player = speaker((message, level) => {
+  playback = message
+  readLevel = level
+  syncOrb()
   document.body.classList.toggle('speaking',message === 'Playing…')
-  find('#playback').hidden = !message
+  const inPractice = session.status === 'active' && message.endsWith('…')
+  find('#quiet').hidden = !inPractice
+  find('#playback').hidden = !message || inPractice
   find('#playback').textContent = message + (message.endsWith('…') ? ' Stop audio' : '')
 })
-find('#playback').onclick = player.cancel
-const recognition = microphone(Recognition, (active, message) => {
+find('#quiet').onclick = find('#playback').onclick = player.cancel
+const recognition = microphone(Recognition, (active, message, started = false) => {
   listening = active
+  capturing = started
   form.classList.toggle('listening', active)
   field.readOnly = active
   find('#record').setAttribute('aria-label', active ? 'Stop microphone' : 'Start microphone')
-  find('#hint').textContent = message || (Recognition ? 'Tap to speak' : 'Microphone unavailable here. Type below or use desktop Chrome.')
+  micHint = message || (Recognition ? 'Tap the orb to speak' : 'Microphone unavailable here. Type below or use desktop Chrome.')
+  syncOrb()
   update()
 }, (text, final) => {
   if (session.status !== 'active') return

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { startSession, submit } from '../public/conversation.js'
 import { feedback } from '../public/feedback.js'
-import { microphone } from '../public/voice.js'
+import { microphone, speechLevel } from '../public/voice.js'
 import { clips, guidance } from '../public/clips.js'
 
 test('every spoken line and guidance have a complete WAV slice', () => {
@@ -18,6 +18,11 @@ test('every spoken line and guidance have a complete WAV slice', () => {
     assert.equal(pack.toString('ascii',a+8,a+12),'WAVE')
     assert.equal(pack.readUInt32LE(a+4)+8,b-a)
     assert.ok(b<=pack.length && b-a>10000)
+    const wav = new DataView(pack.buffer,pack.byteOffset+a,b-a)
+    const levels = Array.from({length:100},(_,i)=>speechLevel(wav,i*.025))
+    assert.ok(levels.every(value=>value>=0 && value<=1))
+    assert.ok(Math.max(...levels) > Math.min(...levels))
+    assert.equal(speechLevel(wav,100),0)
   }
 })
 

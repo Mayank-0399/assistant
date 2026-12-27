@@ -6,13 +6,16 @@ Practise a conversation about personal care with a fictional 82-year-old retired
 
 ## Run and verify
 
-Use Node.js 22 or later. No install, API key or database is required.
+Use Node.js 22 or later. The build bundles React and the supplied [React Bits Signal Orb](https://reactbits.dev/micro/signal-orb) locally. No API key or database is required.
 
 ```sh
-node server.js
+npm ci
+npm start
 ```
 
-Visit [the local app](http://127.0.0.1:4180/) in desktop Chrome. Run `node --test` in a second terminal. Deploy the repository with the included Vercel configuration or serve the contents of `public/` over HTTPS.
+Visit [the local app](http://127.0.0.1:4180/) in desktop Chrome. Run `npm test` in a second terminal. Deploy the repository with the included Vercel configuration or run `npm run build` before serving `public/` over HTTPS.
+
+The orb drifts while idle, glows during listening and ripples with the measured loudness of Margaret’s bundled WAV clips. A violet wave indicates audio loading. The listening pulse is illustrative and opens no additional microphone stream. Reduced motion and browsers without WebGL retain readable status text and controls. The status shimmer and transcript reveal are CSS interpretations of React Bits Shiny Text and Blur Text.
 
 1. Click the speaker next to Margaret to hear her opening. Replies play after Send when voice is on. Replay works even if automatic playback is muted. Swipe the scenario guide or use its arrows to see Margaret’s backstory and a conversation tip. The sun or moon switches themes. Only the theme preference is stored across visits.
 2. Tap the microphone and allow access if you want speech input. Speak, pause, review the editable draft and send. Enter sends, Shift+Enter adds a line. Type if permission, silence, recognition or connectivity causes trouble.
