@@ -111,6 +111,39 @@ test('stopping the mic during silence releases the composer immediately',()=>{
   assert.deepEqual(updates.at(-1),[false,'No speech detected. Type or retry.'])
 })
 
+test('orb waits four seconds from microphone start when no words arrive', t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {instance,updates,drafts} = setup()
+  assert.equal(instance.continuous,true)
+  t.mock.timers.tick(3999)
+  assert.equal(updates.at(-1)[0],true)
+  t.mock.timers.tick(1)
+  assert.equal(instance.aborted,true)
+  assert.deepEqual(updates.at(-1),[false,'No speech detected. Type or retry.'])
+  assert.deepEqual(drafts,[])
+})
+
+test('short pauses keep the orb on and only new words extend the timer', t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const {instance,updates,drafts} = setup()
+  const first = {0:{transcript:'Would you like'},isFinal:true}
+  t.mock.timers.tick(3500)
+  instance.onresult({results:[first]})
+  t.mock.timers.tick(3500)
+  const second = {0:{transcript:' some tea'},isFinal:false}
+  instance.onresult({results:[first,second]})
+  t.mock.timers.tick(2000)
+  second.isFinal = true
+  second[0].transcript = ' some tea?'
+  instance.onresult({results:[first,second]})
+  t.mock.timers.tick(1999)
+  assert.equal(updates.at(-1)[0],true)
+  t.mock.timers.tick(1)
+  assert.deepEqual(updates.at(-1),[false,'Review your words before sending.'])
+  instance.onresult({results:[first]})
+  assert.deepEqual(drafts.at(-1),['Would you like some tea?',true])
+})
+
 test('a delayed audio download cannot restart playback after a stop',async t=>{
   const {speaker} = await import('../public/voice.js')
   const oldAudio = globalThis.Audio
