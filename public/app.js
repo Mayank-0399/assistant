@@ -8,6 +8,15 @@ const find = selector => document.querySelector(selector)
 const form = find('form')
 const field = find('textarea')
 const log = find('#log')
+function portraitFallback(image) {
+  const sources = ['margaret.png','margaret.svg']
+  const recover = () => {
+    if (sources.length) image.src = sources.shift()
+  }
+  image.addEventListener('error',recover)
+  if (image.complete && !image.naturalWidth) recover()
+}
+portraitFallback(find('.portrait img'))
 const stopKey = 'care-practice-stopped'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
 let session = startSession()
@@ -143,7 +152,8 @@ function append(name, text) {
   const author = element('b',name)
   if (name === 'Margaret') {
     const avatar = element('img')
-    avatar.src = 'margaret.png'
+    avatar.src = 'margaret.jpg'
+    portraitFallback(avatar)
     avatar.alt = ''
     const replay = element('button')
     replay.setAttribute('aria-label','Play Margaret’s reply')
