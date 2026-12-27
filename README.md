@@ -34,9 +34,9 @@ The orb drifts while idle, glows during listening and ripples with the measured 
 
 ## How it works
 
-- **public/conversation.js** holds every accepted student turn, Margaret’s reply, labels and state snapshots. Her breakfast memory can recur even when the app remembers her preference for later.
+- **public/conversation.js** holds every accepted student turn, Margaret’s reply, labels and state snapshots. Follow-ups use her last reply and unresolved concerns. Within a topic, she prefers unused lines, then the least recently heard one. The script is finite and unfamiliar wording may need rephrasing.
 - **public/distress.js** checks final speech recognition results and every submitted message before scoring. A match stops the session without adding the triggering text to the conversation. Pending audio and microphone callbacks are cancelled. A separate screen offers trainer guidance. No one is contacted.
-- **public/voice.js** uses browser recognition for English speech. The fixed WAV pack contains 25 Margaret lines and one neutral trainer clip. To rebuild after changing dialogue, run `powershell.exe -NoProfile -File tools/build-voices.ps1` from the project root on Windows with Microsoft Hazel and George installed. Commit the regenerated clips.js and voices.bin together. The fictional portrait is AI-generated.
+- **public/voice.js** uses browser recognition for English speech. The fixed WAV pack contains Margaret’s lines and one neutral trainer clip. To rebuild after changing dialogue, run `powershell.exe -NoProfile -File tools/build-voices.ps1` from the project root on Windows with Microsoft Hazel and George installed. Commit the regenerated clips.js and voices.bin together. The fictional portrait is AI-generated.
 - **public/feedback.js** uses the complete turn history. Pressure takes priority over polite wording. The app does not infer emotion from tone or grade clinical competence.
 
 **Limitations.** The English phrase rules can miss distress, misunderstand negation or trigger on quoted words. Speech recognition can mishear accents and may require a network connection. The app does not replace a trainer. Only use fictional information. Microphone error paths and delayed callbacks were tested with simulated events. Check real microphone recognition on the intended device before a live demonstration.

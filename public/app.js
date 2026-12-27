@@ -44,6 +44,12 @@ theme.onclick = () => {
 
 const guide = find('.bio')
 const slides = [...find('.slides').children]
+const goal = slides[0].querySelector('p')
+const initialGoal = goal.textContent
+const outcomes = {
+  later:'Margaret chose to decide later.', pause:'Margaret chose to pause.',
+  alternative:'Margaret chose a private wash.', shower:'Margaret agreed to a shower and can change her mind.'
+}
 let card = 0
 const dots = slides.map((slide,index) => {
   const dot = document.createElement('button')
@@ -193,6 +199,7 @@ function append(name, text) {
 }
 
 function begin() {
+  goal.textContent = initialGoal
   showCard(0)
   try { sessionStorage.removeItem(stopKey) } catch { /* In-memory mode */ }
   session = startSession()
@@ -242,6 +249,12 @@ form.onsubmit = event => {
   if (!turn) return
   append('You',turn.text)
   append('Margaret',turn.message)
+  if (turn.after.plan !== turn.before.plan || turn.id === 'clarify') {
+    goal.textContent = turn.after.plan
+      ? outcomes[turn.after.plan] + ' Select Finish practice for feedback.'
+      : turn.id === 'clarify' ? 'Try a specific question like “Is the room too cold?” or “Would you prefer a flannel?”' : initialGoal
+    showCard(0)
+  } else if (!turn.after.plan) goal.textContent = initialGoal
   field.value = prefix = ''
   recognition.reset()
   if (enabled) player.play(turn.message)
@@ -252,10 +265,6 @@ function end() {
   if (session.status !== 'active' || !session.turns.length) return
   session.status = 'finished'
   screen('review','Your feedback')
-  const outcomes = {
-    later:'Margaret chose to decide later.', pause:'Margaret chose to pause.',
-    alternative:'Margaret chose a private wash.', shower:'Margaret agreed to a shower and can change her mind.'
-  }
   find('#outcome').textContent = (outcomes[session.state.plan] || 'Margaret hasn’t agreed to a shower.') + ' Respecting her choice is the goal.'
   for (const item of feedback(session)) {
     const card = element('section')
