@@ -62,10 +62,10 @@
 <div class="voice-status"><span id="hint" role="status">Tap the orb to speak</span><button type="button" id="quiet" hidden>Stop audio</button></div>
 <div class="compose"><textarea rows="1" maxlength="600" placeholder="Or type your reply…" aria-label="Your reply"></textarea>
 <button id="send" aria-label="Send reply" disabled><svg><use href="#arrow"/></svg></button></div>
-<p id="privacy">Your browser may send audio to its speech provider. Check your words before sending.</p>
+<p id="privacy">Your browser may send audio to its speech provider. AI replies use the conversation text via our server and OpenAI.</p>
 </form>
 </section></div>
-<footer><svg><use href="#shield"/></svg> Fictional practice only. Your transcript stays in this tab. <button id="details">Privacy &amp; support</button></footer>
+<footer><svg><use href="#shield"/></svg> Fictional details only · <span id="mode">AI with scripted backup</span> <button id="details">Privacy &amp; support</button></footer>
 </main>
 <main id="support" hidden>
 <small>Trainer support</small><h1 tabindex="-1">Practice has stopped</h1>
@@ -84,7 +84,7 @@
 <p>Margaret has declined a shower. Listen to her concerns and ask what would work for her. A respectful pause or an alternative can be a good outcome.</p>
 <p>Tap the orb and speak. Listening stops after four seconds without new words, or when you tap again. Review the draft, correct anything misheard and send. You can also type. Finish practice after one or more turns for feedback. A recognised distress phrase can stop practice before you send.</p>
 <h3>Privacy &amp; support</h3>
-<p>Use fictional details only. Your browser may send microphone audio to its speech provider for transcription. Typed text and feedback stay in this tab. Reloading clears the conversation. The host serves the page and a fixed pack of synthetic voices.</p>
+<p>Use fictional details only. Your browser may send microphone audio or replies to its speech provider. For AI dialogue, our server sends the conversation text to OpenAI, via Vercel AI Gateway on the hosted version. Earlier turns can be included even if Margaret used a scripted reply. Feedback and distress checks run in this tab. Reloading clears the tab’s transcript. Providers may retain request data under their policies.</p>
 <p>Distress detection can miss cases. Use Stop now at any time and speak to your trainer. This tool doesn’t replace a trainer.</p>
 <button class="primary" id="close">Got it</button></dialog>
 <button id="playback" hidden aria-live="polite"></button>

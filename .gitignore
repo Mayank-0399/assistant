@@ -1,4 +1,8 @@
 node_modules/
+.env
+.env.*
+!.env.example
+.vercel/
 public/orb.js
 public/orb.css
 public/orb.js.LEGAL.txt

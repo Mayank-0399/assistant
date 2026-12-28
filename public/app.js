@@ -3,6 +3,7 @@ import { needsSupport } from './distress.js'
 import { feedback } from './feedback.js'
 import { speaker, microphone } from './voice.js'
 import { guidance } from './clips.js'
+import { canGenerate, personalise } from './dialogue.js'
 
 const find = selector => document.querySelector(selector)
 const form = find('form')
@@ -22,6 +23,7 @@ let tunnel
 const stopKey = 'care-practice-stopped'
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
 let session = startSession()
+let pending
 let listening = false
 let enabled = true
 let prefix = ''
@@ -101,7 +103,7 @@ const voice = find('.voice')
 let renderOrb, readLevel, playback = '', micHint = '', capturing = false
 function syncOrb() {
   const speaking = playback === 'Playing…'
-  const loading = playback === 'Loading voice…'
+  const loading = !!pending || playback === 'Loading voice…'
   const state = speaking ? 'speaking' : loading || (listening && !capturing) ? 'thinking' : capturing ? 'listening' : 'idle'
   voice.dataset.state = state
   find('#hint').textContent = speaking ? 'Margaret is speaking' : loading ? 'Preparing reply…' : micHint
@@ -147,13 +149,16 @@ const recognition = microphone(Recognition, (active, message, started = false) =
 function update() {
   const count = session.turns.length
   find('#turns').textContent = count ? count + (count === 1 ? ' turn' : ' turns') : ''
-  find('#send').disabled = listening || !field.value.trim()
-  find('#finish').disabled = listening || !session.turns.length || !!field.value.trim()
+  find('#record').disabled = !!pending || !Recognition
+  find('#send').disabled = !!pending || listening || !field.value.trim()
+  find('#finish').disabled = !!pending || listening || !session.turns.length || !!field.value.trim()
   field.style.height = 'auto'
   field.style.height = field.scrollHeight + 'px'
 }
 
 function screen(id, title) {
+  pending?.abort()
+  pending = null
   tunnel?.dispose()
   tunnel = null
   player.cancel()
@@ -199,6 +204,7 @@ function append(name, text) {
 }
 
 function begin() {
+  find('#mode').textContent = 'AI with scripted backup'
   goal.textContent = initialGoal
   showCard(0)
   try { sessionStorage.removeItem(stopKey) } catch { /* In-memory mode */ }
@@ -241,23 +247,37 @@ field.onkeydown = event => {
     if (!find('#send').disabled) form.requestSubmit()
   }
 }
-form.onsubmit = event => {
+form.onsubmit = async event => {
   event.preventDefault()
-  if (listening) return
+  if (listening || pending) return
   const turn = submit(session, field.value)
   if (session.status === 'stopped') return showSupport()
   if (!turn) return
+  player.cancel()
   append('You',turn.text)
+  field.value = prefix = ''
+  recognition.reset()
+  if (canGenerate(turn)) {
+    const controller = pending = new AbortController()
+    update()
+    syncOrb()
+    if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+      await personalise(session,controller)
+    }
+    if (pending !== controller || session.status !== 'active') return
+    pending = null
+    find('#mode').textContent = turn.generated ? 'AI reply' : 'Scripted backup'
+    update()
+    syncOrb()
+  } else find('#mode').textContent = 'Scripted reply'
   append('Margaret',turn.message)
   if (turn.after.plan !== turn.before.plan || turn.id === 'clarify') {
     goal.textContent = turn.after.plan
       ? outcomes[turn.after.plan] + ' Select Finish practice for feedback.'
-      : turn.id === 'clarify' ? 'Try a specific question like “Is the room too cold?” or “Would you prefer a flannel?”' : initialGoal
+      : turn.id === 'clarify' && !turn.generated ? 'Try a specific question like “Is the room too cold?” or “Would you prefer a flannel?”' : initialGoal
     showCard(0)
   } else if (!turn.after.plan) goal.textContent = initialGoal
-  field.value = prefix = ''
-  recognition.reset()
-  if (enabled) player.play(turn.message)
+  if (enabled && !document.hidden && !find('dialog').open) player.play(turn.message)
   field.focus({preventScroll:true})
 }
 

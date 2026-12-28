@@ -16,7 +16,7 @@ export function speechLevel(wav, seconds) {
 
 export function speaker(report) {
   const audio = new Audio()
-  let url, generation = 0
+  let url, utterance, watchdog, generation = 0
   const load = async () => {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 20000)
@@ -29,6 +29,11 @@ export function speaker(report) {
   let pack = load()
   function cancel() {
     generation++
+    clearTimeout(watchdog)
+    if (utterance) {
+      utterance = null
+      globalThis.speechSynthesis.cancel()
+    }
     audio.pause()
     audio.onended = audio.onerror = null
     if (url) URL.revokeObjectURL(url)
@@ -39,14 +44,35 @@ export function speaker(report) {
     cancel()
     const token = generation
     report('Loading voice…')
-    const data = await pack
-    if (token !== generation) return
     const failed = () => {
       if (token !== generation) return
       cancel()
       report('Audio unavailable. Read the text or try replay.')
     }
-    if (!data || !clips[text]) {
+    if (!Object.hasOwn(clips,text)) {
+      try {
+        const synth = globalThis.speechSynthesis
+        utterance = new SpeechSynthesisUtterance(text)
+        utterance.lang = 'en-GB'
+        utterance.rate = 0.92
+        const voices = synth.getVoices().filter(v=>v.lang === 'en-GB')
+        const preferred = voices.find(v=>/Hazel|Sonia|Serena|Kate|Female/i.test(v.name)) || voices[0]
+        if (preferred) utterance.voice = preferred
+        utterance.onstart = () => {
+          if (token !== generation) return
+          clearTimeout(watchdog)
+          report('Playing…')
+        }
+        utterance.onend = () => { if (token === generation) cancel() }
+        utterance.onerror = failed
+        watchdog = setTimeout(failed,5000)
+        synth.speak(utterance)
+      } catch { failed() }
+      return
+    }
+    const data = await pack
+    if (token !== generation) return
+    if (!data) {
       pack = load()
       return failed()
     }
