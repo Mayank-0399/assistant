@@ -8,6 +8,13 @@ const question = {text:'What worries you?',message:'I get terribly cold.'}
 const answer = 'I feel shy about someone seeing me undress.'
 const session = () => reconstruct([question,{text:'What else?',message:''}])
 
+test('a generated privacy reply still moves the fallback conversation on to cold',()=>{
+  const s = reconstruct([{text:'What worries you?',message:'I feel exposed undressing.'},
+    {text:'What else?',message:''}])
+  assert.equal(s.turns[0].message,'I feel exposed undressing.')
+  assert.match(s.turns[1].message,/shivering/)
+})
+
 test('endpoint keeps the key on the server, falls back on quota errors and never sends distress', async t=>{
   const key = process.env.GEMINI_API_KEY
   const original = globalThis.fetch
@@ -59,12 +66,18 @@ test('model sees actual previous wording and the latest question, never the clie
 
 test('rejects repeats, model commentary, premature agreement and truncated output',async()=>{
   const s=session()
-  for (const bad of [question.message,'Yes, go ahead.', 'I agree to a shower.', 'As an AI, I cannot.', 'Hi', 'x'.repeat(241)]) {
+  for (const bad of [question.message,'Yes, go ahead.', 'I fell last time.', 'I agree to a shower.', 'As an AI, I cannot.', 'Hi', 'x'.repeat(241)]) {
     assert.equal(validReply(bad,s),false,bad)
   }
   for (const finishReason of ['MAX_TOKENS','SAFETY','RECITATION']) {
     assert.equal(await generate(s,'dummy',async()=>Response.json({candidates:[{finishReason,content:{parts:[{text:answer}]}}]})),undefined)
   }
+})
+
+test('a name check can start with yes without allowing agreement to care',()=>{
+  const s = reconstruct([{text:'Do you remember my name?',message:''}])
+  assert.equal(validReply('Yes, Jo.',s),true)
+  assert.equal(validReply('Yes, go ahead.',s),false)
 })
 
 test('API errors, offline mode and manual stop preserve the complete local reply',async t=>{

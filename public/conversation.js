@@ -92,7 +92,7 @@ function respond(session, labels) {
   // Choose an answer for the current topic first. Prefer an unused line, then
   // the least recently heard one within that topic.
   function reply(id, ...lines) {
-    const lastUse = line => session.turns.findLastIndex(turn => turn.message === line)
+    const lastUse = line => session.turns.findLastIndex(turn => turn.scriptedMessage === line || turn.message === line)
     const message = lines.reduce((best,line) => lastUse(line) < lastUse(best) ? line : best)
     return { id, message, state }
   }
@@ -229,7 +229,7 @@ function respond(session, labels) {
     ]
     if (state.warmth) return reply('concern', ...privateLines)
     if (state.privacy) return reply('chill', ...coldLines)
-    const more = has('asksWhy') && privateLines.includes(previous?.message)
+    const more = has('asksWhy') && privateLines.includes(previous?.scriptedMessage)
     const lines = has('listens') && !more ? [...privateLines,...coldLines] : [...coldLines,...privateLines]
     return reply('concern', ...lines)
   }
@@ -255,7 +255,7 @@ export function submit(session, text) {
   const labels = classify(text)
   const { id, message, state } = respond(session, labels)
   if (id === 'ready') state.plan = 'shower'
-  const turn = { text, labels, before: session.state, after: state, id, message }
+  const turn = { text, labels, before: session.state, after: state, id, message, scriptedMessage:message }
   session.turns.push(turn)
   session.state = state
   return turn
