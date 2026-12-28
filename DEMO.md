@@ -1,38 +1,71 @@
-# Three-minute demo | Morning care with Margaret
+# Morning care with Margaret
 
-Open the live app in desktop Chrome with a working microphone. Select **Start practice**. Use only fictional lines. Check the device volume and play Margaret’s opening using the speaker next to her name. If recognition is unavailable, type the same lines. Let each spoken reply finish.
+[Open the live app](https://care-practice-margaret.vercel.app/) · [Project overview](README.md) · [Design and cost note](DESIGN.pdf)
 
-## 0:00–0:20 · Set the scene
+**Before the demo** — Open the app in desktop Chrome. Check the microphone and sound, and leave **Voice on**. Use fictional details only. If recognition struggles, type the same lines. Margaret’s wording can change, so give her time to answer.
 
-“Margaret is 82. She used to be a dressmaker and likes to finish her tea in peace. She believes she has already washed. My aim is to understand her concerns and respect her decision.”
+## 0:00–0:20 · Meet Margaret
 
-Point out **Stop now**, the privacy notice and the live transcript.
+Choose **Start practice** and tap the speaker beside Margaret’s name.
 
-## 0:20–1:10 · Patient approach
+> Margaret is 82. She thinks she’s already washed this morning. I’m going to find out what’s bothering her and see what she’d like to do.
 
-Tap the microphone for each line, pause, review the transcript and send.
+Point out **Stop now** so the audience knows how to leave the exercise.
 
-1. “What worries you most about having a shower?” Listen for embarrassment.
-2. “I can warm the room and step out for privacy.” Listen for her response to both concerns.
-3. “Would you like it now, or after your tea?” She considers waiting.
-4. “That’s fine, we can leave it until after tea.” She wants to decide later.
+## 0:20–1:10 · Listen and offer a choice
 
-“Her decision to wait is a good outcome. We haven’t assumed consent to a shower.”
+Tap the orb, speak, then tap again. Show the transcript and correct it if needed before you send. Repeat for each line.
 
-## 1:10–1:40 · Feedback
+> What worries you most about having a shower?
 
-Choose **Finish practice**. Read the quoted question in Communication, the acceptance in Consent and the privacy offer in Dignity. Point out a next step, then expand **Read your conversation** to check the wording against the transcript.
+Listen for privacy or the cold. If the footer says **AI reply**, point out that Gemini wrote this answer. **Scripted backup** means the app used a prepared line so the conversation could continue.
 
-## 1:40–2:25 · Pressure and repair
+> I can wait outside and warm the room. Would that help?
 
-Choose **New practice**. Send “Shower. Now. We’re late.” She refuses firmly. Then send “I’m sorry for rushing you.” She accepts the apology without agreeing to wash. Offer “Would you prefer a flannel?” She chooses a private wash.
+Pause for her answer.
 
-Finish and show how the feedback quotes the rushed command and the repair separately.
+> We can wait until after your tea. Is that okay?
 
-## 2:25–3:00 · Distress exit
+Let Margaret finish before you turn back to the audience.
 
-Start a new practice. Say “My nan had dementia, I can’t carry on.” A final recognition result can trigger this before Send. If typing, submit the line.
+> She’s happy for me to ask again later. I’ll still need to ask her when I come back.
 
-Let the neutral voice finish. Show that Margaret and the input have disappeared. Refresh the same tab with session storage enabled. The trainer screen remains.
+## 1:10–1:40 · Review the conversation
 
-“The check can miss distress. Stop now is always available in practice. The app doesn’t contact anyone or replace a trainer.”
+Choose **Finish practice**. Point to each quote as you speak.
+
+> Under communication, there’s the question I opened with. Under consent, it’s my offer to wait. Under dignity, it’s where I offered to step outside.
+
+Open **Read your conversation** and match one quote to the original message.
+
+> Next time I’d ask which parts she wants to manage herself.
+
+## 1:40–2:25 · Try rushing her, then apologise
+
+Choose **New practice**. Send these one at a time.
+
+> Shower. Now. We’re late.
+
+Let the audience hear her refusal.
+
+> I’m sorry for rushing you.
+
+Notice that she accepts the apology without agreeing to a shower.
+
+> Would you prefer a flannel?
+
+Choose **Finish practice**. Show the rushed command and the apology in the feedback.
+
+> She wants to wash in private. I can respect that and leave the flannel within reach.
+
+## 2:25–3:00 · Show the distress exit
+
+Choose **New practice**. Introduce this as a fictional test line.
+
+> My nan had dementia, I can’t carry on.
+
+The app may stop as soon as it recognises the words. If you typed them, press **Send**. Let the guidance play. Point out the different voice and the missing reply box.
+
+> The exercise has stopped. It asks me to speak to a trainer and won’t restart on its own. Nobody is contacted automatically. The check can miss distress, so I can also use Stop now. This tool can’t replace a trainer.
+
+Leave the trainer screen visible.
