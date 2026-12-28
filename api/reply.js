@@ -1,4 +1,4 @@
-import { getVercelOidcToken } from '@vercel/oidc'
+import { getVercelOidcTokenSync } from '@vercel/oidc'
 import { startSession, submit } from '../public/conversation.js'
 import { canGenerate } from '../public/dialogue.js'
 import { needsSupport } from '../public/distress.js'
@@ -54,7 +54,7 @@ export async function generate(session, key, gateway, request = fetch) {
     body:JSON.stringify({model:gateway?'openai/gpt-5.4-mini':'gpt-5.4-mini',
       messages,store:false,reasoning_effort:'none',max_completion_tokens:90})
   })
-  if (!result.ok) return
+  if (!result.ok) throw new Error('Provider unavailable',{cause:result.status})
   const choice = (await result.json()).choices?.[0]
   if (choice?.finish_reason !== 'stop' || choice.message?.refusal) return
   const line = choice.message?.content?.trim()
@@ -73,6 +73,10 @@ function allowed(ip) {
 export default async function reply(req,res) {
   res.setHeader('Cache-Control','no-store')
   const end = status => res.writeHead(status).end()
+  const fallback = reason => {
+    res.setHeader('X-Dialogue-Fallback',reason)
+    return end(204)
+  }
   if (req.method !== 'POST') return end(405)
   if (req.headers['sec-fetch-site'] === 'cross-site' ||
       req.headers['content-type']?.split(';')[0] !== 'application/json') return end(403)
@@ -90,12 +94,16 @@ export default async function reply(req,res) {
     }
     if (typeof body === 'string') body = JSON.parse(body)
     const session = reconstruct(body?.turns)
-    if (!session) return end(204)
+    if (!session) return fallback('local')
     const direct = process.env.OPENAI_API_KEY
-    const key = direct || (process.env.VERCEL && await getVercelOidcToken())
-    if (!key) return end(204)
+    let key = direct
+    if (!key) {
+      try { key = getVercelOidcTokenSync() } catch { return fallback('unconfigured') }
+    }
     const line = await generate(session,key,!direct)
-    if (!line) return end(204)
+    if (!line) return fallback('filtered')
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({reply:line}))
-  } catch { end(204) }
+  } catch (error) {
+    return fallback(Number.isInteger(error.cause) ? 'provider-' + error.cause : 'unavailable')
+  }
 }
