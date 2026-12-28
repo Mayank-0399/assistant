@@ -6,7 +6,7 @@ import { parseEnv } from 'node:util'
 
 try {
   const env = parseEnv(await readFile(new URL('./.env',import.meta.url),'utf8'))
-  if ('OPENAI_API_KEY' in env) process.env.OPENAI_API_KEY = env.OPENAI_API_KEY
+  if ('GEMINI_API_KEY' in env) process.env.GEMINI_API_KEY = env.GEMINI_API_KEY
 } catch (error) {
   if (error.code !== 'ENOENT') throw error
 }

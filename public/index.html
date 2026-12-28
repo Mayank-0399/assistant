@@ -62,7 +62,7 @@
 <div class="voice-status"><span id="hint" role="status">Tap the orb to speak</span><button type="button" id="quiet" hidden>Stop audio</button></div>
 <div class="compose"><textarea rows="1" maxlength="600" placeholder="Or type your reply…" aria-label="Your reply"></textarea>
 <button id="send" aria-label="Send reply" disabled><svg><use href="#arrow"/></svg></button></div>
-<p id="privacy">Your browser may send audio to its speech provider. AI replies use the conversation text via our server and OpenAI.</p>
+<p id="privacy">Your browser may send audio to its speech provider. Our server may send conversation text to Google Gemini for replies.</p>
 </form>
 </section></div>
 <footer><svg><use href="#shield"/></svg> Fictional details only · <span id="mode">AI with scripted backup</span> <button id="details">Privacy &amp; support</button></footer>
@@ -84,7 +84,7 @@
 <p>Margaret has declined a shower. Listen to her concerns and ask what would work for her. A respectful pause or an alternative can be a good outcome.</p>
 <p>Tap the orb and speak. Listening stops after four seconds without new words, or when you tap again. Review the draft, correct anything misheard and send. You can also type. Finish practice after one or more turns for feedback. A recognised distress phrase can stop practice before you send.</p>
 <h3>Privacy &amp; support</h3>
-<p>Use fictional details only. Your browser may send microphone audio or replies to its speech provider. For AI dialogue, our server sends the conversation text to OpenAI, via Vercel AI Gateway on the hosted version. Earlier turns can be included even if Margaret used a scripted reply. Feedback and distress checks run in this tab. Reloading clears the tab’s transcript. Providers may retain request data under their policies.</p>
+<p>Use fictional details only. Your browser may send microphone audio or replies to its speech provider. Our server receives the conversation text for open questions and sends it to Google Gemini when configured. Earlier scripted turns may be included. Google may use free-tier content to improve its products. Feedback and distress checks run in this tab. Reloading clears the tab’s transcript.</p>
 <p>Distress detection can miss cases. Use Stop now at any time and speak to your trainer. This tool doesn’t replace a trainer.</p>
 <button class="primary" id="close">Got it</button></dialog>
 <button id="playback" hidden aria-live="polite"></button>

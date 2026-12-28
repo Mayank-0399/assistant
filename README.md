@@ -6,12 +6,14 @@ Practise a conversation about personal care with a fictional 82-year-old retired
 
 ## Run and verify
 
-Use Node.js 22 or later. The build bundles React and the supplied [React Bits Signal Orb](https://reactbits.dev/micro/signal-orb) locally. No API key or database is required.
+Use Node.js 22 or later. The build bundles React and the supplied [React Bits Signal Orb](https://reactbits.dev/micro/signal-orb) locally. Scripted practice works without a key or database.
 
 ```sh
 npm ci
 npm start
 ```
+
+For local AI replies, copy `.env.example` to `.env` if needed, set `GEMINI_API_KEY` there and restart the server. The local file takes precedence over an inherited key. Leave it blank for offline dialogue. Never commit the file. On Vercel, add the same key in Project Settings > Environment Variables for Production and redeploy. The local file is ignored by Git. Static hosting alone supports only scripted replies.
 
 Visit [the local app](http://127.0.0.1:4180/) in desktop Chrome. Run `npm test` in a second terminal. Deploy the repository with the included Vercel configuration or run `npm run build` before serving `public/` over HTTPS.
 
@@ -21,6 +23,8 @@ The orb drifts while idle, glows during listening and ripples with the measured 
 2. Tap the orb and allow access if you want speech input. The four-second timer starts when recognition begins and resets on new recognised words. Tap again to stop early. Review the editable draft and send. Enter sends, Shift+Enter adds a line. Type if permission, silence, recognition or connectivity causes trouble.
 3. After at least one exchange, send or clear any unsent draft and select **Finish practice**. Check the quotes against **Read your conversation**. A coercive session may have no demonstrated strength in an area. The app highlights that gap without inventing praise.
 4. Use **Stop now** at any point during practice. Try the fictional cases below in fresh sessions. The support screen should survive a reload when session storage is available. Only **Start a new practice** clears the stop flag.
+
+5. Ask "What did you like about sewing?" and check the footer. **AI reply** means a generated answer was accepted. **Scripted backup** means the service or browser voice was unavailable, slow or returned unsuitable text. **Scripted reply** marks a protected turn. Test with a blank local key, then a valid one. Use Stop during generation to check cancellation.
 
 ## Delivery checklist
 
@@ -33,6 +37,8 @@ The orb drifts while idle, glows during listening and ripples with the measured 
 - [x] Published on Vercel. Verified the public page, spoken refusal, quoted feedback and restart on 27 December 2026.
 
 ## How it works
+
+- **api/reply.js** replays up to 40 turns through local rules before calling Gemini 3.1 Flash-Lite. It uses the actual dialogue as context. The model can vary open replies but cannot set trust, consent, decisions, distress handling or feedback. Browser speech reads generated replies. Timeouts, missing credentials, repeat or malformed text and provider failures retain the local answer. The per-instance burst guard is not a spending cap. Configure provider budgets and stronger rate limits before wider use.
 
 - **public/conversation.js** holds every accepted student turn, Margaret’s reply, labels and state snapshots. Follow-ups use her last reply and unresolved concerns. Within a topic, she prefers unused lines, then the least recently heard one. The script is finite and unfamiliar wording may need rephrasing.
 - **public/distress.js** checks final speech recognition results and every submitted message before scoring. A match stops the session without adding the triggering text to the conversation. Pending audio and microphone callbacks are cancelled. A separate screen offers trainer guidance. No one is contacted.
@@ -61,10 +67,10 @@ Start trust at 2 and agitation at 1, each bounded from 0 to 5. Match phrases in 
 
 ## Privacy and cost
 
-Before microphone use, explain that the browser may send audio to its speech provider for transcription. Provider handling depends on the browser. The app sends no conversation text to a model or host. The host receives ordinary page and audio asset requests. The browser preloads the fixed voice pack independently of turn selection. Typed practice needs no speech provider. Use no real student or resident details.
+Use fictional details only. The browser may send audio and generated replies to its speech provider. For AI turns the browser sends conversation text to this server, which calls Google Gemini when configured. The server does not persist transcripts. Google may use free-tier inputs and outputs for product improvement. Detected distress stops before sending that message. Feedback stays local.
 
-Projected marginal app API spend for 10 turns, 2 minutes of student speech and 2 minutes of replies is $0 with browser recognition, bundled playback and local rules. Excludes hosting, bandwidth and one-time voice production. Browser recognition has no app-managed billing or guaranteed availability.
+Assume 10 AI turns with 1,000 input and 80 billed output tokens per turn, two minutes of browser recognition and two minutes of browser speech. Estimated model cost is $0.0037 at standard paid rates. Eligible free-tier traffic within quota is free. Scripted-only sessions cost $0 in app API calls. Filtered or cancelled calls can still incur charges. Excludes hosting and transfer. Browser voices vary and AI filters can miss errors.
 
-For comparison, [OpenAI live transcription](https://developers.openai.com/api/docs/pricing) at $0.017/minute for 2 billed minutes costs $0.034. At 10 calls averaging 1,000 input and 80 output tokens each including history, [GPT-4.1 nano](https://developers.openai.com/api/docs/models/gpt-4.1-nano) costs (10,000 × $0.10 + 800 × $0.40) / 1,000,000 = $0.00132. [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) costs (10,000 × $0.75 + 800 × $4.50) / 1,000,000 = $0.0111. Standard USD rates, no caching or retries. Rates checked 27 December 2026.
+At [Gemini 3.1 Flash-Lite rates](https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-flash-lite), (10,000 input x $0.25 + 800 output x $1.50) / 1,000,000 = $0.0037. A higher-cost option, Gemini 3.5 Flash-Lite, costs (10,000 x $0.30 + 800 x $2.50) / 1,000,000 = $0.005 at the same volumes. Both add a network round trip. We use minimal thinking and a 5.2 second server timeout. See [Google AI Studio](https://aistudio.google.com/apikey) for keys.
 
 Browser [speech recognition](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) has limited support and variable network delay. Hosted streaming adds integration and connectivity requirements but avoids dependence on built-in recognition. Both hosted language models need a server to protect credentials and add a network wait. Local rules give predictable timing and limited language coverage. [Browser synthesis](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) may use local or remote voices. Bundled clips give consistent voices at the cost of a fixed script and initial download.

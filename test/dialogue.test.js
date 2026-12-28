@@ -1,12 +1,39 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { generate, reconstruct, validReply } from '../api/reply.js'
+import reply, { generate, reconstruct, validReply } from '../api/reply.js'
 import { personalise } from '../public/dialogue.js'
 import { speaker } from '../public/voice.js'
 
 const question = {text:'What worries you?',message:'I get terribly cold.'}
 const answer = 'I feel shy about someone seeing me undress.'
 const session = () => reconstruct([question,{text:'What else?',message:''}])
+
+test('endpoint keeps the key on the server, falls back on quota errors and never sends distress', async t=>{
+  const key = process.env.GEMINI_API_KEY
+  const original = globalThis.fetch
+  t.after(()=>{
+    globalThis.fetch = original
+    if (key === undefined) delete process.env.GEMINI_API_KEY
+    else process.env.GEMINI_API_KEY = key
+  })
+  let calls = 0
+  globalThis.fetch = async () => {
+    if (++calls === 1) return new Response(null,{status:429})
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:answer}]}}]})
+  }
+  async function run(text) {
+    const res = {setHeader(){},writeHead(code){this.code=code;return this},end(body){this.body=body}}
+    await reply({method:'POST',headers:{'content-type':'application/json'},body:{turns:[{text,message:''}]}},res)
+    return [res.code,res.body]
+  }
+  delete process.env.GEMINI_API_KEY
+  assert.deepEqual(await run(question.text),[204,undefined])
+  process.env.GEMINI_API_KEY = 'test-only'
+  assert.deepEqual(await run('I can’t do this.'),[204,undefined])
+  assert.equal(calls,0)
+  assert.deepEqual(await run(question.text),[204,undefined])
+  assert.deepEqual(await run(question.text),[200,JSON.stringify({reply:answer})])
+})
 
 test('server replays the student history and refuses distress and protected decisions',()=>{
   for (const text of ['I can’t carry on.', 'Shower now.', 'Would you prefer a flannel?', 'We can wait.', 'I will report you.']) {
@@ -18,12 +45,14 @@ test('server replays the student history and refuses distress and protected deci
 
 test('model sees actual previous wording and the latest question, never the client draft as an instruction',async()=>{
   const s = session()
-  const line = await generate(s,'dummy',true,async(url,options)=>{
+  const line = await generate(s,'dummy',async(url,options)=>{
     const body = JSON.parse(options.body)
-    assert.equal(body.model,'openai/gpt-5.4-mini')
-    assert.equal(body.store,false)
-    assert.deepEqual(body.messages.slice(-3).map(m=>m.content),[question.text,question.message,'What else?'])
-    return Response.json({choices:[{finish_reason:'stop',message:{content:answer}}]})
+    assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent')
+    assert.equal(options.headers['x-goog-api-key'],'dummy')
+    assert.ok(!options.body.includes('dummy'))
+    assert.deepEqual(body.contents.map(m=>m.role),['user','model','user'])
+    assert.deepEqual(body.contents.map(m=>m.parts[0].text),[question.text,question.message,'What else?'])
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:answer}]}}]})
   })
   assert.equal(line,answer)
 })
@@ -33,7 +62,9 @@ test('rejects repeats, model commentary, premature agreement and truncated outpu
   for (const bad of [question.message,'Yes, go ahead.', 'I agree to a shower.', 'As an AI, I cannot.', 'Hi', 'x'.repeat(241)]) {
     assert.equal(validReply(bad,s),false,bad)
   }
-  assert.equal(await generate(s,'dummy',false,async()=>Response.json({choices:[{finish_reason:'length',message:{content:answer}}]})),undefined)
+  for (const finishReason of ['MAX_TOKENS','SAFETY','RECITATION']) {
+    assert.equal(await generate(s,'dummy',async()=>Response.json({candidates:[{finishReason,content:{parts:[{text:answer}]}}]})),undefined)
+  }
 })
 
 test('API errors, offline mode and manual stop preserve the complete local reply',async t=>{

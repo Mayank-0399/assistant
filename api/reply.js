@@ -1,4 +1,3 @@
-import { getVercelOidcTokenSync } from '@vercel/oidc'
 import { startSession, submit } from '../public/conversation.js'
 import { canGenerate } from '../public/dialogue.js'
 import { needsSupport } from '../public/distress.js'
@@ -36,28 +35,27 @@ export function validReply(line, session) {
   return ![session.opening,...session.turns.flatMap(t=>[t.message,t.text])].some(s=>normal(s)===normal(line))
 }
 
-export async function generate(session, key, gateway, request = fetch) {
+export async function generate(session, key, request = fetch) {
   const turn = session.turns.at(-1)
-  const messages = [
-    {role:'system',content:instructions + '\nCurrent state and local suggestion: ' +
-      JSON.stringify({state:turn.after,topic:turn.id,suggestion:turn.message})},
-    {role:'assistant',content:session.opening}
-  ]
+  const context = {opening:session.opening,state:turn.after,topic:turn.id,suggestion:turn.message}
+  const contents = []
   for (const t of session.turns) {
-    messages.push({role:'user',content:t.text})
-    if (t !== turn) messages.push({role:'assistant',content:t.message})
+    contents.push({role:'user',parts:[{text:t.text}]})
+    if (t !== turn) contents.push({role:'model',parts:[{text:t.message}]})
   }
-  const host = gateway ? 'ai-gateway.vercel.sh' : 'api.openai.com'
-  const result = await request('https://' + host + '/v1/chat/completions', {
+  const result = await request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent', {
     method:'POST', signal:AbortSignal.timeout(5200),
-    headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'},
-    body:JSON.stringify({model:gateway?'openai/gpt-5.4-mini':'gpt-5.4-mini',
-      messages,store:false,reasoning_effort:'none',max_completion_tokens:90})
+    headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+    body:JSON.stringify({
+      systemInstruction:{parts:[{text:instructions + '\nScenario context: ' + JSON.stringify(context)}]},
+      contents, generationConfig:{maxOutputTokens:160,thinkingConfig:{thinkingLevel:'MINIMAL'}}
+    })
   })
   if (!result.ok) throw new Error('Provider unavailable',{cause:result.status})
-  const choice = (await result.json()).choices?.[0]
-  if (choice?.finish_reason !== 'stop' || choice.message?.refusal) return
-  const line = choice.message?.content?.trim()
+  const choice = (await result.json()).candidates?.[0]
+  if (choice?.finishReason !== 'STOP' || !Array.isArray(choice.content?.parts)) return
+  const line = choice.content.parts.filter(p=>!p.thought && typeof p.text === 'string')
+    .map(p=>p.text).join('').trim()
   if (validReply(line,session)) return line
 }
 
@@ -95,12 +93,9 @@ export default async function reply(req,res) {
     if (typeof body === 'string') body = JSON.parse(body)
     const session = reconstruct(body?.turns)
     if (!session) return fallback('local')
-    const direct = process.env.OPENAI_API_KEY
-    let key = direct
-    if (!key) {
-      try { key = getVercelOidcTokenSync() } catch { return fallback('unconfigured') }
-    }
-    const line = await generate(session,key,!direct)
+    const key = process.env.GEMINI_API_KEY?.trim()
+    if (!key) return fallback('unconfigured')
+    const line = await generate(session,key)
     if (!line) return fallback('filtered')
     res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({reply:line}))
   } catch (error) {
